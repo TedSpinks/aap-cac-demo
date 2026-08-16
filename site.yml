@@ -1,0 +1,27 @@
+---
+- name: Day 2 CaC demo playbook
+  hosts: all
+  connection: local
+  gather_facts: false
+
+  vars:
+    target: "demo"
+    dry_run: false
+
+  tasks:
+    - name: Show what we were asked to target
+      ansible.builtin.debug:
+        msg: "Targeting: {{ target }} (dry_run={{ dry_run }})"
+
+    - name: Create a demo marker file
+      ansible.builtin.copy:
+        dest: "/tmp/aap_cac_demo_marker_{{ target }}.txt"
+        content: "Created by an AAP job template run for target={{ target }}\n"
+      check_mode: "{{ dry_run | bool }}"
+      register: marker_file
+
+    - name: Report the outcome
+      ansible.builtin.debug:
+        msg: >-
+          {{ 'Would have created /tmp/aap_cac_demo_marker_' ~ target ~ '.txt (dry_run)'
+             if (dry_run | bool) else 'Created /tmp/aap_cac_demo_marker_' ~ target ~ '.txt' }}
